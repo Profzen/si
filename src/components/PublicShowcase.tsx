@@ -52,11 +52,6 @@ const RETRO_GALLERY: RetroPhoto[] = [
     alt: "Portrait d'une participante devant le mur AEEMT-FSS",
     caption: "Souvenirs de promotion",
   },
-  {
-    src: "/assets/retro/sourire-buffet.jpg",
-    alt: "Moment de joie autour du buffet de la soirée",
-    caption: "Joie & retrouvailles",
-  },
 ];
 
 function formatPrice(amount: number, currency: string) {
@@ -164,19 +159,33 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
             <div className="hero-title-wrap">
               <p className="hero-pretitle">{settings.organization_name} · {settings.promotion_label}</p>
               <h1 id="hero-title" className="hero-title">
-                SOIRÉE
-                <br />
-                <span>D’INTÉGRATION</span>
+                SOIRÉE <span>D’INTÉGRATION</span>
               </h1>
             </div>
-            <img
-              className="hero-people"
-              src="/assets/hero-groupe.png"
-              width={1144}
-              height={1365}
-              alt="Trois jeunes adultes souriants accueillent les participants"
-              fetchPriority="high"
-            />
+            <div className="hero-visual-wrap">
+              <svg className="hero-orbit-ring" viewBox="0 0 500 500" aria-hidden="true">
+                <defs>
+                  <path
+                    id="hero-circle-text-path"
+                    d="M 250, 250 m -208, 0 a 208,208 0 1,1 416,0 a 208,208 0 1,1 -416,0"
+                  />
+                </defs>
+                <circle cx="250" cy="250" r="228" fill="none" stroke="rgba(237, 132, 102, 0.22)" strokeWidth="1" />
+                <text className="hero-orbit-text">
+                  <textPath href="#hero-circle-text-path" startOffset="0%">
+                    SOIRÉE D’INTÉGRATION 2026–2027 · AEEMT-FSS · UNE COMMUNAUTÉ · UNE FAMILLE ·&nbsp;
+                  </textPath>
+                </text>
+              </svg>
+              <img
+                className="hero-people"
+                src="/assets/hero-groupe.png"
+                width={1144}
+                height={1365}
+                alt="Trois jeunes adultes souriants accueillent les participants"
+                fetchPriority="high"
+              />
+            </div>
             <div className="hero-accent hero-accent-one" aria-hidden="true" />
             <div className="hero-accent hero-accent-two" aria-hidden="true" />
           </div>
@@ -306,11 +315,7 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
                 disabled={!settings.sales_open}
                 onClick={handleReserve}
               >
-                {settings.sales_open
-                  ? selectedPass
-                    ? `Réserver (${selectedPass.name}) sur WhatsApp`
-                    : "Réserver sur WhatsApp"
-                  : "Réservations closes"}{" "}
+                {settings.sales_open ? "Réserver mon ticket sur WhatsApp" : "Réservations closes"}{" "}
                 <span aria-hidden="true">↗</span>
               </button>
 
