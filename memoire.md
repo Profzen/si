@@ -5,16 +5,20 @@
 ## État actuel
 
 - **Date de cette mise à jour :** 7 décembre 2026 (UTC).
-- **Phase :** application web complète opérationnelle en local et connectée à Neon (Lakebase Postgres + Managed Better Auth en `eu-central-1`, branche `production`).
-- **Réalisé :**
-  - Configuration Neon dans `.env` (non versionné) et `.env.example` documenté sans secrets.
-  - Application Next.js 16.5 (App Router) + TypeScript + `pg` + `@neon/auth` + `pdf-lib` + `qrcode` + `html5-qrcode`.
-  - Schéma SQL versionné (`migrations/001_init.sql`) appliqué sur `neondb` (9 tables applicatives + 6 catégories de passes officielles + paramètres officiels des affiches).
-  - Vitrine publique (`/`) fidèle au design Profusion validé, full responsive, connectée à Neon, avec sélection interactive des 6 passes et lien WhatsApp `+228 93 80 29 28` + Infos line `78 15 72 10`.
-  - Authentification Neon Managed Better Auth sous une URL secrète non devinable configurée par `ADMIN_PORTAL_SLUG` (`/p/<slug>`, `/p/<slug>/controle`, `/p/<slug>/connexion`, `/p/<slug>/inscription`, balise `noindex/nofollow`), avec vérification en temps constant. Les routes prévisibles (`/admin`, `/controle`, `/auth/*`) retournent 404 et aucun lien admin n’apparaît sur la page publique. Séparation des rôles `organisateur` / `controle` et bootstrap sécurisé du premier organisateur.
-  - Espace admin (`/p/<slug>`) et vue mobile dédiée (`/p/<slug>/controle`) : émission de tickets avec confirmation manuelle obligatoire du paiement, détection des doublons, génération PDF + QR code à la demande (`/api/tickets/[id]/pdf`), contrôle atomique anti double entrée (`FOR UPDATE`), gestion des sorties/retours et compteur en salle temps réel, finances (calcul automatique des billets sans double comptage, autres revenus, dépenses, annulations traçables, export CSV), paramètres événement et invitations d'équipe.
-  - Vérifications effectuées : `npm run typecheck`, `npm run build`, `npm run db:migrate`, `npm run db:check`, `node scripts/verify-core.mjs` (concurrence atomique + PDF/QR) et tests navigateur bureau (1280 px) + mobile (390 px, zéro débordement horizontal) + redirection auth sur `/admin`.
-- **Non réalisé :** création du premier compte organisateur par le porteur sur `/auth/sign-up` (test de bout en bout avec vrai compte) ; déploiement en production (hébergeur et nom de domaine à choisir, ajout du domaine de prod dans Neon Auth Trusted Domains).
+- **Phase :** application complète réalisée, sécurisée, optimisée SEO, connectée à Neon (`eu-central-1`, branche `production`), poussée sur GitHub (`Profzen/si`) et déployée sur Vercel (**<https://si-alpha-one.vercel.app>**).
+- **Réalisé (confirmé) :**
+  - **Environnement & Neon :** `.env` local (ignoré par Git) et variables d'environnement Vercel configurés (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_COOKIE_SECRET`, `WHATSAPP_NUMBER`, `ADMIN_PORTAL_SLUG`). Trusted Domain `https://si-alpha-one.vercel.app` ajouté dans Neon Console → Auth.
+  - **Base de données Neon (`neondb`, PostgreSQL 18.7) :** migration versionnée `migrations/001_init.sql` appliquée (9 tables applicatives + schéma `neon_auth` actif) avec les données officielles des affiches (Dimanche 27 déc. 2026 · 14h00, Maison du bien-être Djidjolé, WhatsApp `+228 93 80 29 28`, Infos line `78 15 72 10`, et les 6 passes officiels).
+  - **Vitrine publique (`/`) :** fidèle au design Profusion validé, 100 % responsive (bureau, tablette, mobile 390 px / 320 px, zéro débordement horizontal), sélection interactive des 6 passes, aperçu dynamique du pass, lien WhatsApp prérempli.
+  - **Portail d’administration secret (`/p/<ADMIN_PORTAL_SLUG>`) :** URL non devinable vérifiée en temps constant (`src/lib/portal.ts`), `/admin`, `/controle` et `/auth/*` retournent 404, aucun lien admin sur le site public, séparation stricte des rôles `organisateur` / `controle`, bootstrap sécurisé du premier organisateur.
+  - **Fonctionnalités métier complètes :** émission de tickets avec confirmation manuelle obligatoire du paiement, détection des doublons, génération PDF + QR code à la demande (`/api/tickets/[id]/pdf`, QR opaque sans données personnelles), contrôle atomique anti double entrée (`FOR UPDATE` dans `/api/attendance/check`), suivi entrées/sorties/retours et compteur en salle temps réel (`/p/<slug>/controle`), finances (recettes billets automatiques sans double comptage, autres revenus, dépenses, annulations traçables, export CSV protégé contre l'injection de formules), paramètres événement et invitations d'équipe.
+  - **Sécurité durcie :** `npm audit` = **0 vulnérabilité**, en-têtes HTTP stricts (CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy: camera=(self)`, `Referrer-Policy: no-referrer` + `Cache-Control: no-store` + `noindex/nofollow` sur `/p/*` et `/api/*`), protection CSRF/Origin, rate limiting anti brute-force, validation UUID stricte, mot de passe fort (10 car. min., Maj + min + chiffre).
+  - **SEO complet :** Open Graph & Twitter Cards, balise canonique, `/robots.txt` (excluant `/p/` et `/api/`), `/sitemap.xml`, `/manifest.webmanifest`, JSON-LD `schema.org/Event` avec les 6 offres en `XOF`.
+  - **Dépôt GitHub & Vercel :** `profusion/` retiré de Git (alerte GitHub Secret Scanning résolue), `vercel.json` (`"framework": "nextjs"`) ajouté, historique propre poussé sur <https://github.com/Profzen/si> (`main`).
+- **Reste à faire par le porteur avant le jour J :**
+  1. Vérifier que le nouveau déploiement Vercel sur `https://si-alpha-one.vercel.app` affiche bien la vitrine publique.
+  2. Créer le premier compte **Organisateur** sur `https://si-alpha-one.vercel.app/p/<ADMIN_PORTAL_SLUG>/inscription` (puis inviter les éventuels autres organisateurs / agents de contrôle).
+  3. Effectuer un test complet de bout en bout en production (émission d'un ticket test → PDF → scan QR sur téléphone → sortie/retour → annulation du ticket test) et vérifier la connexion Internet sur place à la Maison du bien-être.
 - **Répertoire de travail :** `G:\zen\projets\si`.
 
 ## Intention et périmètre
@@ -84,17 +88,20 @@ Peu de vues :
 
 Ne créer d’autres vues que si elles répondent à un besoin concret identifié pendant la réalisation.
 
-## Données envisagées — proposition, non encore implémentée
+## Schéma de base de données implémenté (Neon Lakebase Postgres — `migrations/001_init.sql`)
 
-- `admins` : compte, rôle éventuel (`organisateur`, `contrôle`), mot de passe haché ou fournisseur d’identité retenu.
-- `pass_types` : libellé, tarif, devise, disponibilité éventuelle.
-- `tickets` : ID, code public unique, nom du participant, contact facultatif si nécessaire à l’envoi, pass, montant confirmé, devise, statut, date d’émission, date d’entrée, émetteur, contrôleur.
-- `ticket_events` : journal de l’émission, de l’annulation et du contrôle, utile pour résoudre les incidents.
-- `attendance_events` : entrée, sortie, retour éventuel, ticket, horodatage et agent ; permet de calculer la présence actuelle et l’historique.
-- `finance_entries` : revenus hors ticket et dépenses, catégories, montant/devise, date, auteur et correction éventuelle. Les revenus issus des tickets doivent être calculés sans double comptage.
-- `event_settings` : titre, dates, lieu, description, numéro WhatsApp, informations affichées sur le ticket.
+- `schema_migrations` : suivi des migrations SQL appliquées.
+- `event_settings` : ligne unique de configuration (titre, date/heure, lieu, tarif par défaut, WhatsApp, second contact, message prérempli, ouverture des ventes, autorisation des retours après sortie, mention PDF).
+- `admin_profiles` : profils admin liés à `neon_auth.user` (`user_id`, `email`, `display_name`, `role` `organisateur` | `controle`, `active`).
+- `admin_invitations` : invitations par e-mail avec rôle pré-attribué (consommées automatiquement lors de l'inscription).
+- `pass_types` : 6 catégories officielles pré-remplies (`Licence` 5 000 F, `Master` 7 000 F, `Doctorat` 9 000 F, `Interne / Docteur` 10 000 F, `Invités externes` 10 000 F, `Couple marié` 19 000 F), tarifs entiers FCFA, capacité optionnelle, activation.
+- `tickets` : UUID, `public_code` unique non devinable (`AEEMT-XXXX-XXXX`), participant, contact facultatif, catégorie, montant confirmé FCFA, `payment_confirmed = TRUE`, statut (`emis`, `utilise`, `annule`), `inside_now`, horodatage/agent de première entrée, émetteur, motif/horodatage d'annulation.
+- `ticket_events` : journal d'audit (`issued`, `cancelled`, `corrected`, `pdf_downloaded`) avec acteur et détails JSONB.
+- `attendance_events` : journal horodaté des mouvements (`entry`, `exit`, `reentry`, `denied_already_used`, `denied_cancelled`, `denied_invalid`, `denied_reentry_disabled`).
+- `finance_entries` : autres revenus (`income`) et dépenses (`expense`), catégorie, montant FCFA, date, description, statut (`active` | `voided`), motif d'annulation traçable. Les recettes des tickets sont calculées directement depuis `tickets WHERE status != 'annule'` (zéro double comptage).
+- Schéma `neon_auth` : géré automatiquement par Neon Managed Better Auth (`user`, `session`, `account`, `jwks`, `verification`, etc.).
 
-La structure exacte sera choisie avec la pile technique et les besoins réels. La liste des participants doit être accessible uniquement aux admins.
+La liste des participants et les finances sont accessibles uniquement côté serveur aux utilisateurs `organisateur` authentifiés.
 
 ## Référence visuelle proposée : Profusion
 
@@ -107,31 +114,26 @@ La structure exacte sera choisie avec la pile technique et les besoins réels. L
 
 ## Technique et organisation
 
-- **Pile actuelle :** maquette publique statique basée sur les sources Profusion (HTML/CSS/JS et Bootstrap présent dans le dossier). Le backend n’est pas encore choisi. **Neon Postgres est prévu par le porteur du projet**, mais la base et les paramètres de connexion ne sont pas encore transmis.
-- **Architecture cible :** interface publique et admin responsive ; serveur pour l’authentification, les tickets, la génération PDF et la validation atomique ; base persistante partagée entre les admins. Une solution purement statique ou basée seulement sur le stockage du navigateur ne suffit pas pour le contrôle à l’entrée.
-- **Template :** dossier `profusion/` reçu du porteur du projet ; `profusion/index-original.html` est une copie de la page d’origine avant adaptation. `profusion/index.html` réutilise les CSS du template puis applique `profusion/css/aeemt.css`. `profusion/js/aeemt.js` gère le menu mobile, le bouton WhatsApp provisoire et une légère perspective du ticket. Les autres pages Profusion d’origine restent inutilisées pour la maquette. Conserver les crédits de l’auteur/distributeur jusqu’à vérification complète de la licence incluse ou applicable.
-- **Images de maquette :** `assets/hero-groupe.png` (détourage transparent, trois jeunes adultes), `assets/communaute.png` (rencontre en journée), `assets/soiree-jeunes.png` (soirée, étudiants autour de 20 ans). Générées avec l’outil imagegen intégré ; elles sont des illustrations de démonstration, pas des photos de l’événement réel. Un premier visuel de soirée avec personnes plus âgées a été écarté et retiré du projet après la précision du porteur.
+- **Pile confirmée et déployée :** **Next.js 16.5 (App Router) + TypeScript**, **Neon Lakebase Postgres (`pg`)** en région `aws-eu-central-1` (branche `production`), **Neon Managed Better Auth (`@neon/auth`)**, génération PDF serveur (`pdf-lib` + `qrcode`), scanner QR caméra (`html5-qrcode`) avec saisie manuelle de secours, validation `zod` v4.
+- **Hébergement & dépôt :**
+  - **GitHub :** <https://github.com/Profzen/si> (public, branche `main`). `.env` et `profusion/` sont exclus via `.gitignore`. **Ne jamais pousser `.env`, `ADMIN_PORTAL_SLUG` ni aucun secret Neon.**
+  - **Vercel :** <https://si-alpha-one.vercel.app> (`vercel.json` avec `"framework": "nextjs"`), variables d'environnement importées, domaine enregistré dans **Neon Console → Auth → Trusted Domains**.
+- **Visuels statiques :** `public/assets/hero-groupe.png`, `public/assets/communaute.png`, `public/assets/soiree-jeunes.png` (servis directement par Next.js/Vercel, sans service tiers). L'attribution Profusion (HTML Design / ThemeWagon) est conservée en pied de page.
 - **Informations officielles confirmées (affiches du 2026-12-07) :**
   - **Date & heure :** Dimanche 27 décembre 2026 à 14h00.
   - **Lieu :** Maison du bien-être, Djidjolé (Togo).
   - **Contact WhatsApp principal :** `+228 93 80 29 28` (`22893802928`). **Second contact (Infos line) :** `78 15 72 10`.
   - **Catégories de passes et tarifs :** Licence (5 000 FCFA), Master (7 000 FCFA), Doctorat (9 000 FCFA), Interne / Docteur (10 000 FCFA), Invités externes (10 000 FCFA), Couple marié (19 000 FCFA).
-  - **Consigne design :** rester strictement fidèle à la direction graphique validée (`profusion/index.html` + `aeemt.css`), full responsive (desktop, tablette, mobile 390 px / 320 px).
-- **Dépôt GitHub prévu :** <https://github.com/Profzen/si>, public, branche par défaut `main`, vide au moment de sa consultation le 2026-12-06. Ce dossier local n’était pas encore un dépôt Git au début du travail ; vérifier son état avant toute synchronisation. **Ne jamais pousser `.env` ni des secrets Neon vers ce dépôt public.**
-- **Fichiers d’environnement :** `.gitignore` exclut `.env` et `.env.*`, sauf `.env.example` qui ne contient que des noms de variables sans secrets. Le vrai `.env` sera créé après réception des paramètres Neon ; ne jamais afficher sa valeur dans un journal ou une réponse.
-- **Lancement de l’application complète (Next.js + Neon) :**
+  - **Consigne design :** fidélité stricte à la direction graphique validée (`#fbf8f4`, `#18202a`, `#f47e68`, `#eab558`, Manrope + DM Sans), full responsive.
+- **Fichiers d’environnement :** `.gitignore` exclut `.env`, `.env.*` (sauf `.env.example`), `.neon` et `profusion/`. `.env.example` ne liste que les noms de variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_COOKIE_SECRET`, `WHATSAPP_NUMBER`, `ADMIN_PORTAL_SLUG`, `NEXT_PUBLIC_SITE_URL`).
+- **Commandes exactes :**
   - Installer les dépendances : `npm install`
   - Appliquer les migrations SQL (connexion directe `DATABASE_URL_UNPOOLED`) : `npm run db:migrate`
   - Vérifier la connexion Neon et les tables : `npm run db:check`
   - Vérifier concurrence atomique + génération PDF/QR : `node scripts/verify-core.mjs`
-  - Lancer en développement : `npm run dev` (puis ouvrir `http://localhost:3000`)
-  - Compiler et lancer en production locale : `npm run build` puis `npm run start`
-  - Première connexion admin : ouvrir `http://localhost:3000/p/<ADMIN_PORTAL_SLUG>/inscription` (valeur de `ADMIN_PORTAL_SLUG` dans `.env`, jamais écrite dans ce fichier ni dans Git) pour créer le premier compte (attribué automatiquement au rôle `organisateur`), puis inviter les autres organisateurs ou agents `controle` depuis **Paramètres & Équipe**.
-  - Déploiement Vercel : importer le dépôt GitHub `Profzen/si`, uploader les variables de `.env` dans *Project Settings → Environment Variables*, puis ajouter l’URL Vercel de production dans **Neon Console → Auth → Trusted Domains**.
-- **Maquette statique d’origine :** conservée dans `profusion/` comme référence visuelle ; les 3 visuels ont été copiés dans `public/assets/`.
-- **Configuration :** isoler les paramètres d’événement et WhatsApp du code de présentation ; utiliser des variables d’environnement pour les secrets. Documenter un exemple de configuration sans valeur sensible.
-- **Déploiement :** hébergeur, domaine, environnement et stratégie de sauvegarde à définir avant la mise en service.
-- **Documentation :** garder ce fichier comme point d’entrée de reprise et documenter les commandes exactes de lancement/test dès qu’un projet existera.
+  - Vérifier TypeScript + build de production : `npm run typecheck` puis `npm run build`
+  - Lancer en développement / production locale : `npm run dev` ou `npm run start`
+  - Accès au portail privé : `/p/<ADMIN_PORTAL_SLUG>` (connexion `/connexion`, 1re inscription `/inscription`, contrôle mobile `/controle`). Valeur stockée uniquement dans `.env` et Vercel.
 
 ## Plan de réalisation intégrale — préparé le 2026-12-07, sans début de codage
 
@@ -176,18 +178,15 @@ La structure exacte sera choisie avec la pile technique et les besoins réels. L
 - Cloudinary : <https://cloudinary.com/pricing> et <https://cloudinary.com/documentation/billing_and_plans> ; offre gratuite, quotas partagés entre stockage, transformations et bande passante, CDN d'images/vidéos.
 - Région Neon : la région est fixée à la création du projet et changer exige une migration : <https://neon.com/faqs>. Privilégier une région proche des utilisateurs et de l'hébergeur, selon les régions proposées par l'écran ; `eu-central-1` (Francfort) est une piste pour le Togo si disponible, à confirmer par mesure et par choix de l'hébergeur.
 
-## Informations à obtenir
+## Suivi des informations et prérequis de mise en service
 
-1. Template éventuel et consignes graphiques/logo officiel, couleurs et polices.
-2. Date, heure, lieu et programme de la soirée.
-3. Types de passes, tarifs, devise et éventuelles limites de places.
-4. Numéro WhatsApp de réservation/paiement et texte souhaité du message prérempli.
-5. Informations à imprimer sur le ticket (nom, catégorie, prix, lieu, heure, mentions particulières).
-6. Nombre d’admins, droits souhaités et méthode d’accès à l’administration.
-7. Hébergement prévu et besoin éventuel de fonctionnement en cas de connexion instable le jour J.
-8. Canal d’envoi du PDF par l’organisateur ; par défaut, téléchargement puis envoi manuel sur WhatsApp.
-
-Ces manques ne bloquent pas le cadrage. Avant de publier ou de traiter de vrais paiements, remplacer les valeurs provisoires et vérifier le parcours complet.
+1. **Design & identité :** **Confirmé** (Profusion adapté, palette chaude validée, 3 visuels statiques).
+2. **Date, heure & lieu :** **Confirmé** (Dimanche 27 décembre 2026 à 14h00 — Maison du bien-être, Djidjolé).
+3. **Passes & tarifs :** **Confirmé** (6 catégories en FCFA créées en base et modifiables depuis l'admin).
+4. **WhatsApp & Infos line :** **Confirmé** (`+228 93 80 29 28` pour la réservation WhatsApp, `78 15 72 10` en second contact).
+5. **Base Neon & Auth :** **Confirmé** (Lakebase Postgres `eu-central-1` + Managed Better Auth + Trusted Domain `https://si-alpha-one.vercel.app` ajouté).
+6. **Hébergement Vercel & variables :** **Confirmé** (`https://si-alpha-one.vercel.app`, `ADMIN_PORTAL_SLUG` et `.env` importés).
+7. **À vérifier avant le jour J :** création du 1er compte `organisateur`, test complet en production (ticket → PDF → scan QR mobile → sortie/retour → finances), qualité du réseau Internet dans la salle pour le scan temps réel.
 
 ## Manière de travailler
 
