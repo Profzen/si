@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.neon
+profusion/
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
