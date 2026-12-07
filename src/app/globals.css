@@ -235,35 +235,34 @@ button, a {
 
 .hero-stage {
   position: relative;
-  max-width: 1440px;
-  margin: 18px auto 0;
-  padding: 0 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  max-width: 1550px;
+  min-height: 590px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
 }
 
 .hero-title-wrap {
-  position: relative;
-  z-index: 3;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-  margin-bottom: -18px;
+  justify-content: center;
+  z-index: 1;
+  padding-bottom: 22px;
 }
 
 .hero-pretitle {
   font: 800 12px var(--font-display);
   letter-spacing: 3px;
   color: #756b68;
-  margin: 0 0 14px;
-  text-align: center;
+  margin: 0 0 23px;
 }
 
 .hero-title {
-  font: 800 clamp(42px, 7.2vw, 118px)/0.95 var(--font-display) !important;
-  letter-spacing: -0.055em;
+  font: 800 clamp(70px, 10.5vw, 164px)/0.93 var(--font-display) !important;
+  letter-spacing: -0.075em;
   text-align: center;
   color: #191c21 !important;
   padding: 0 !important;
@@ -272,53 +271,21 @@ button, a {
 }
 
 .hero-title span {
-  color: #e57661;
-  letter-spacing: -0.055em;
-}
-
-.hero-visual-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 680px;
-  display: grid;
-  place-items: center;
-  padding-top: 22px;
-}
-
-.hero-orbit-ring {
-  position: absolute;
-  width: min(86vw, 530px);
-  height: min(86vw, 530px);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -48%);
-  z-index: 1;
-  pointer-events: none;
-  animation: heroOrbitSpin 38s linear infinite;
-}
-
-.hero-orbit-text {
-  fill: rgba(177, 102, 88, 0.55);
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 800;
-  letter-spacing: 4.5px;
-  text-transform: uppercase;
-}
-
-@keyframes heroOrbitSpin {
-  from { transform: translate(-50%, -48%) rotate(0deg); }
-  to { transform: translate(-50%, -48%) rotate(360deg); }
+  font-size: 0.77em;
+  letter-spacing: -0.085em;
 }
 
 .hero-people {
-  position: relative;
+  position: absolute;
   z-index: 2;
-  width: min(76vw, 540px);
+  width: min(55vw, 660px);
   height: auto;
-  max-height: 540px;
+  max-height: 660px;
   object-fit: contain;
   object-position: bottom;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
   filter: drop-shadow(0 22px 20px rgba(38, 28, 24, 0.12));
 }
 
@@ -1511,7 +1478,8 @@ button, a {
   .site-nav { gap: 14px; }
   .site-nav a { font-size: 11px; }
   .header-cta { display: none; }
-  .hero-people { width: min(64vw, 500px); }
+  .hero-stage { min-height: 540px; }
+  .hero-people { width: min(62vw, 600px); }
 }
 
 @media (max-width: 860px) {
@@ -1536,8 +1504,9 @@ button, a {
     font-size: 13px;
     border-bottom: 1px solid #eae4df;
   }
-  .hero-title { font-size: clamp(38px, 8.2vw, 76px) !important; }
-  .hero-people { width: min(76vw, 460px); }
+  .hero-stage { min-height: 570px; }
+  .hero-title { font-size: clamp(55px, 11vw, 95px) !important; }
+  .hero-people { width: min(80vw, 580px); bottom: -10px; }
   .hero-bottom { grid-template-columns: 1fr auto; }
   .hero-side-note { display: none; }
   .spirit-strip-inner { flex-wrap: wrap; justify-content: center; gap: 12px 22px; }
@@ -1559,13 +1528,12 @@ button, a {
   .hero { padding-top: 28px; }
   .hero-eyebrow { font-size: 8px; letter-spacing: 1.2px; gap: 8px; }
   .eyebrow-line { width: 15px; }
-  .hero-stage { margin-top: 14px; padding: 0 16px; }
-  .hero-title-wrap { margin-bottom: -8px; }
-  .hero-pretitle { font-size: 9px; letter-spacing: 1.6px; margin-bottom: 10px; }
-  .hero-title { font-size: clamp(32px, 9.2vw, 52px) !important; line-height: 1.02; }
-  .hero-visual-wrap { padding-top: 14px; }
-  .hero-orbit-ring { width: min(84vw, 330px); height: min(84vw, 330px); }
-  .hero-people { width: min(80vw, 340px); max-height: 360px; }
+  .hero-stage { min-height: 500px; display: block; }
+  .hero-title-wrap { justify-content: flex-start; z-index: 3; padding-top: 29px; }
+  .hero-pretitle { font-size: 9px; letter-spacing: 1.6px; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(40px, 11.1vw, 62px) !important; line-height: 1.06; }
+  .hero-title span { font-size: 0.75em; }
+  .hero-people { width: min(77vw, 350px); max-height: 360px; top: 145px; bottom: auto; }
   .hero-bottom { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 20px; }
   .hero-intro { order: 2; text-align: center; justify-content: center; }
   .intro-rule { display: none; }
@@ -1607,5 +1575,4 @@ button, a {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .pill-button:hover { transform: none; }
-  .hero-orbit-ring { animation: none; }
 }
