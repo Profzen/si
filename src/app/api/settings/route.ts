@@ -10,7 +10,7 @@ const updateSettingsSchema = z.object({
   event_location: z.string().trim().min(2).max(150),
   default_price_label: z.string().trim().min(2).max(80),
   whatsapp_number: z.string().trim().max(30),
-  secondary_contact: z.string().trim().max(40).optional().default(""),
+  secondary_contact: z.string().trim().max(160).optional().default(""),
   whatsapp_message: z.string().trim().min(5).max(300),
   sales_open: z.boolean(),
   allow_reentry: z.boolean(),

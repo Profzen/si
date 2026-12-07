@@ -122,7 +122,7 @@ La liste des participants et les finances sont accessibles uniquement côté ser
 - **Informations officielles confirmées (affiches du 2026-12-07) :**
   - **Date & heure :** Dimanche 27 décembre 2026 à 14h00.
   - **Lieu :** Maison du bien-être, Djidjolé (Togo).
-  - **Contact WhatsApp principal :** `+228 93 80 29 28` (`22893802928`). **Second contact (Infos line) :** `78 15 72 10`.
+  - **Contact WhatsApp principal (redirection site) :** `+228 70 85 97 75` (`22870859775`). **Infos line affichée :** `78 15 72 10 · 93 80 29 28 · 90 62 05 22 · 96 50 65 30 · 70 85 97 75`.
   - **Catégories de passes et tarifs :** Licence (5 000 FCFA), Master (7 000 FCFA), Doctorat (9 000 FCFA), Interne / Docteur (10 000 FCFA), Invités externes (10 000 FCFA), Couple marié (19 000 FCFA).
   - **Consigne design :** fidélité stricte à la direction graphique validée (`#fbf8f4`, `#18202a`, `#f47e68`, `#eab558`, Manrope + DM Sans), full responsive.
 - **Fichiers d’environnement :** `.gitignore` exclut `.env`, `.env.*` (sauf `.env.example`), `.neon` et `profusion/`. `.env.example` ne liste que les noms de variables (`DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `NEON_AUTH_COOKIE_SECRET`, `WHATSAPP_NUMBER`, `ADMIN_PORTAL_SLUG`, `NEXT_PUBLIC_SITE_URL`).
@@ -296,3 +296,4 @@ La liste des participants et les finances sont accessibles uniquement côté ser
 - **Édition et suppression de tickets (rôle `organisateur`) :** ajout de l'édition complète d'un ticket (nom, contact, catégorie de pass, montant FCFA, notes, avec journalisation `corrected` dans `ticket_events`) et de la suppression définitive (`DELETE /api/tickets/[id]`) en cas d'erreur de saisie, avec recalcul automatique des indicateurs du tableau de bord et des finances.
 - **Photos officielles de l'édition précédente :** réception de 11 photos réelles de la soirée précédente. Intégration dans `public/assets/retro/` pour remplacer les visuels de démonstration des sections éditoriales (`story-photo` et `closing-section`, tout en conservant le détourage transparent `hero-groupe.png` sur la scène héro pour préserver la lisibilité du grand titre) et ajout d'une section dédiée **« Rétrospective · Souvenirs de l'édition précédente »** (`#retro`) dans la continuité exacte du design et full responsive.
 - **Remise à zéro des tests :** exécution de `scripts/reset-event-data.mjs` après les tests pour repartir sur des compteurs propres à zéro.
+- **Mise à jour des contacts :** redirection WhatsApp basculée vers `+228 70 85 97 75` (`22870859775`) et ajout des numéros `90 62 05 22` et `96 50 65 30` dans les contacts Infos line en base Neon et dans les paramètres.

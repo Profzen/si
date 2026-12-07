@@ -38,8 +38,8 @@ export const FALLBACK_EVENT_SETTINGS: EventSettings = {
   event_date_label: "Dimanche 27 déc. 2026 · 14h00",
   event_location: "Maison du bien-être, Djidjolé",
   default_price_label: "Dès 5 000 FCFA",
-  whatsapp_number: "22893802928",
-  secondary_contact: "78 15 72 10",
+  whatsapp_number: "22870859775",
+  secondary_contact: "78 15 72 10 · 93 80 29 28 · 90 62 05 22 · 96 50 65 30",
   whatsapp_message:
     "Bonjour, je souhaite réserver un pass pour la soirée d’intégration AEEMT-FSS 2026–2027.",
   sales_open: true,
