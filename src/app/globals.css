@@ -261,18 +261,20 @@ button, a {
 }
 
 .hero-title {
-  font: 800 clamp(70px, 10.5vw, 164px)/0.93 var(--font-display) !important;
-  letter-spacing: -0.075em;
+  font: 800 clamp(44px, 8.4vw, 132px)/0.95 var(--font-display) !important;
+  letter-spacing: -0.055em;
   text-align: center;
   color: #191c21 !important;
-  padding: 0 !important;
+  padding: 0 20px !important;
   width: 100%;
+  white-space: nowrap;
   text-transform: uppercase;
 }
 
 .hero-title span {
-  font-size: 0.77em;
-  letter-spacing: -0.085em;
+  color: #e57661;
+  font-size: 1em;
+  letter-spacing: -0.055em;
 }
 
 .hero-people {
@@ -1505,7 +1507,7 @@ button, a {
     border-bottom: 1px solid #eae4df;
   }
   .hero-stage { min-height: 570px; }
-  .hero-title { font-size: clamp(55px, 11vw, 95px) !important; }
+  .hero-title { font-size: clamp(36px, 8.2vw, 78px) !important; }
   .hero-people { width: min(80vw, 580px); bottom: -10px; }
   .hero-bottom { grid-template-columns: 1fr auto; }
   .hero-side-note { display: none; }
@@ -1531,8 +1533,8 @@ button, a {
   .hero-stage { min-height: 500px; display: block; }
   .hero-title-wrap { justify-content: flex-start; z-index: 3; padding-top: 29px; }
   .hero-pretitle { font-size: 9px; letter-spacing: 1.6px; margin-bottom: 12px; }
-  .hero-title { font-size: clamp(40px, 11.1vw, 62px) !important; line-height: 1.06; }
-  .hero-title span { font-size: 0.75em; }
+  .hero-title { font-size: clamp(34px, 9.5vw, 52px) !important; line-height: 1.04; white-space: normal; }
+  .hero-title span { font-size: 1em; }
   .hero-people { width: min(77vw, 350px); max-height: 360px; top: 145px; bottom: auto; }
   .hero-bottom { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 20px; }
   .hero-intro { order: 2; text-align: center; justify-content: center; }
