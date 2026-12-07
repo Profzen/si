@@ -66,9 +66,9 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: "/assets/soiree-jeunes.png",
-        width: 1792,
-        height: 1024,
+        url: "/assets/retro/groupe-mixte.jpg",
+        width: 1200,
+        height: 800,
         alt: "Soirée d’intégration AEEMT-FSS 2026–2027",
       },
     ],
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/assets/soiree-jeunes.png"],
+    images: ["/assets/retro/groupe-mixte.jpg"],
   },
   robots: {
     index: true,

@@ -10,8 +10,11 @@ const patchTicketSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("correct"),
-    participantName: z.string().trim().min(2).max(120),
+    participantName: z.string().trim().min(2, "Nom du participant requis.").max(120),
     participantContact: z.string().trim().max(60).optional().default(""),
+    passTypeId: z.string().uuid().optional().nullable(),
+    passLabel: z.string().trim().min(1).max(80).optional(),
+    amountFcfa: z.number().int().min(0).max(10_000_000).optional(),
     notes: z.string().trim().max(300).optional().default(""),
   }),
 ]);
@@ -116,16 +119,50 @@ export async function PATCH(
       return { status: 200 as const, ticket: updated.rows[0] };
     }
 
-    // Correction traçable
+    // Édition / correction complète traçable (nom, contact, pass, montant, notes)
+    let nextPassTypeId = existing.pass_type_id as string | null;
+    let nextPassLabel = existing.pass_label as string;
+    if (input.passTypeId !== undefined) {
+      if (input.passTypeId === null) {
+        nextPassTypeId = null;
+        if (input.passLabel) nextPassLabel = input.passLabel;
+      } else {
+        const ptRes = await client.query<{ id: string; name: string }>(
+          `SELECT id, name FROM pass_types WHERE id = $1`,
+          [input.passTypeId]
+        );
+        if (!ptRes.rows[0]) {
+          return { status: 404 as const, error: "Catégorie de pass introuvable." };
+        }
+        nextPassTypeId = ptRes.rows[0].id;
+        nextPassLabel = ptRes.rows[0].name;
+      }
+    } else if (input.passLabel) {
+      nextPassLabel = input.passLabel;
+    }
+
+    const nextAmount = input.amountFcfa ?? existing.amount_fcfa;
+
     const updated = await client.query(
       `UPDATE tickets
        SET participant_name = $2,
            participant_contact = $3,
-           notes = $4,
+           pass_type_id = $4,
+           pass_label = $5,
+           amount_fcfa = $6,
+           notes = $7,
            updated_at = NOW()
        WHERE id = $1
        RETURNING *`,
-      [id, input.participantName, input.participantContact, input.notes]
+      [
+        id,
+        input.participantName,
+        input.participantContact,
+        nextPassTypeId,
+        nextPassLabel,
+        nextAmount,
+        input.notes,
+      ]
     );
 
     await client.query(
@@ -138,8 +175,10 @@ export async function PATCH(
         JSON.stringify({
           previousName: existing.participant_name,
           newName: input.participantName,
-          previousContact: existing.participant_contact,
-          newContact: input.participantContact,
+          previousPass: existing.pass_label,
+          newPass: nextPassLabel,
+          previousAmount: existing.amount_fcfa,
+          newAmount: nextAmount,
         }),
       ]
     );
@@ -152,4 +191,33 @@ export async function PATCH(
   }
 
   return Response.json({ ticket: result.ticket });
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const csrf = verifySameOrigin(request);
+  if (csrf) return csrf;
+
+  const authResult = await requireAdminApi(["organisateur"]);
+  if (!authResult.ok) return authResult.response;
+  const { id } = await context.params;
+  if (!isValidUuid(id)) {
+    return Response.json({ error: "Identifiant de ticket invalide." }, { status: 400 });
+  }
+
+  const deletedRes = await withTransaction(async (client) => {
+    const res = await client.query<{ id: string; public_code: string; participant_name: string }>(
+      `DELETE FROM tickets WHERE id = $1 RETURNING id, public_code, participant_name`,
+      [id]
+    );
+    return res.rows[0] ?? null;
+  });
+
+  if (!deletedRes) {
+    return Response.json({ error: "Ticket introuvable." }, { status: 404 });
+  }
+
+  return Response.json({ deleted: true, ticket: deletedRes });
 }

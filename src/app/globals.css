@@ -508,7 +508,7 @@ button, a {
   width: 100%;
   aspect-ratio: 5/4;
   object-fit: cover;
-  object-position: 65% center;
+  object-position: center 25%;
   border-radius: 140px 16px 16px 16px;
 }
 
@@ -799,7 +799,142 @@ button, a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% center;
+  object-position: center 22%;
+}
+
+/* ================= RÉTROSPECTIVE GALERIE ================= */
+
+.retro-section {
+  background: #fff;
+  padding: 104px 0;
+}
+
+.retro-header {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 48px;
+}
+
+.retro-header h2 {
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+
+.retro-header h2 em {
+  font-style: normal;
+  color: #e57661;
+}
+
+.retro-intro {
+  color: #62656a;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 460px;
+  justify-self: end;
+}
+
+.retro-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.retro-card {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+  aspect-ratio: 4/5;
+  display: block;
+  text-align: left;
+}
+
+.retro-card-featured {
+  grid-column: span 2;
+  aspect-ratio: auto;
+  min-height: 320px;
+}
+
+.retro-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.35s ease;
+}
+
+.retro-card:hover img {
+  transform: scale(1.04);
+}
+
+.retro-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(24, 32, 42, 0.72);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font: 700 12px var(--font-display);
+  letter-spacing: 0.3px;
+}
+
+.retro-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(17, 23, 39, 0.88);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.retro-lightbox-inner {
+  position: relative;
+  max-width: 920px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.retro-lightbox-inner img {
+  max-height: 80vh;
+  width: auto;
+  max-width: 100%;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.retro-lightbox-inner p {
+  color: #fff;
+  font: 700 14px var(--font-display);
+  margin: 0;
+}
+
+.retro-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
 .closing-overlay {
@@ -1376,7 +1511,11 @@ button, a {
   .hero-side-note { display: none; }
   .spirit-strip-inner { flex-wrap: wrap; justify-content: center; gap: 12px 22px; }
   .story-grid, .passes-layout { grid-template-columns: 1fr; gap: 50px; }
-  .story-section, .passes-section { padding: 80px 0; }
+  .retro-header { grid-template-columns: 1fr; gap: 18px; margin-bottom: 32px; }
+  .retro-intro { justify-self: start; }
+  .retro-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .retro-card-featured { grid-column: span 2; aspect-ratio: 16/10; min-height: 0; }
+  .story-section, .passes-section, .retro-section { padding: 80px 0; }
   .story-photo { max-width: 650px; }
   .ticket-scene { min-height: 390px; }
   .ticket-orbit-one { width: 420px; height: 420px; }
@@ -1405,7 +1544,9 @@ button, a {
   .spirit-strip-inner { justify-content: flex-start; padding: 0 24px; gap: 10px; }
   .spirit-strip-inner > div { width: 100%; font-size: 13px; }
   .strip-icon { font-size: 17px; }
-  .story-section, .passes-section { padding: 64px 0; }
+  .story-section, .passes-section, .retro-section { padding: 64px 0; }
+  .retro-grid { gap: 12px; }
+  .retro-caption { left: 8px; right: 8px; bottom: 8px; padding: 6px 10px; font-size: 11px; }
   .story-grid, .passes-layout { gap: 44px; }
   .story-copy h2, .passes-heading h2 { font-size: 38px; }
   .story-copy .story-lead { font-size: 17px; }

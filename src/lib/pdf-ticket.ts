@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import QRCode from "qrcode";
 
 export interface TicketPdfData {
@@ -26,7 +26,53 @@ function winAnsiSafe(text: string): string {
     .replace(/[\u2013\u2014]/g, "-")
     .replace(/\u202F|\u00A0/g, " ")
     .replace(/\u00B7/g, " - ")
-    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ");
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function wrapText(
+  rawText: string,
+  font: PDFFont,
+  fontSize: number,
+  maxWidth: number,
+  maxLines = 2
+): string[] {
+  const safe = winAnsiSafe(rawText);
+  if (!safe) return [];
+  const words = safe.split(" ");
+  const lines: string[] = [];
+  let current = "";
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) {
+        break;
+      }
+    }
+  }
+
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+
+  // If remaining words didn't fit in maxLines, append them to last line or shrink naturally
+  const consumedWords = lines.join(" ").split(" ").filter(Boolean).length;
+  if (consumedWords < words.length && lines.length > 0) {
+    const rest = words.slice(consumedWords).join(" ");
+    let last = `${lines[lines.length - 1]} ${rest}`;
+    while (font.widthOfTextAtSize(last, fontSize) > maxWidth && last.length > 4) {
+      last = `${last.slice(0, -4).trimEnd()}...`;
+    }
+    lines[lines.length - 1] = last;
+  }
+
+  return lines;
 }
 
 export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint8Array> {
@@ -50,7 +96,7 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
   // Background paper
   page.drawRectangle({ x: 0, y: 0, width, height, color: paper });
 
-  // Top accent gradient-like split bar (coral + gold)
+  // Top accent split bar (coral + gold)
   page.drawRectangle({ x: 0, y: height - 10, width: width * 0.68, height: 10, color: coral });
   page.drawRectangle({ x: width * 0.68, y: height - 10, width: width * 0.32, height: 10, color: gold });
 
@@ -70,9 +116,11 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
 
   // Left main area
   const leftX = 32;
+  const maxTextWidth = stubX - leftX - 24;
+
   page.drawText(winAnsiSafe(`${data.organizationName}  |  ${data.promotionLabel}`), {
     x: leftX,
-    y: height - 42,
+    y: height - 40,
     size: 9,
     font: fontBold,
     color: coral,
@@ -80,16 +128,16 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
 
   page.drawText(winAnsiSafe(data.eventTitle.toUpperCase()), {
     x: leftX,
-    y: height - 72,
-    size: 20,
+    y: height - 68,
+    size: 19,
     font: fontBold,
     color: ink,
   });
 
   // Divider
   page.drawLine({
-    start: { x: leftX, y: height - 86 },
-    end: { x: stubX - 24, y: height - 86 },
+    start: { x: leftX, y: height - 82 },
+    end: { x: stubX - 24, y: height - 82 },
     thickness: 1,
     color: line,
   });
@@ -97,15 +145,18 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
   // Participant
   page.drawText("PARTICIPANT", {
     x: leftX,
-    y: height - 108,
+    y: height - 102,
     size: 8,
     font: fontBold,
     color: muted,
   });
-  page.drawText(winAnsiSafe(data.participantName).slice(0, 38), {
+  const participantText = winAnsiSafe(data.participantName);
+  const nameSize =
+    fontBold.widthOfTextAtSize(participantText, 16) > maxTextWidth ? 13 : 16;
+  page.drawText(participantText, {
     x: leftX,
-    y: height - 129,
-    size: 16,
+    y: height - 122,
+    size: nameSize,
     font: fontBold,
     color: ink,
   });
@@ -113,30 +164,30 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
   // Pass & Amount row
   page.drawText("CATEGORIE DE PASS", {
     x: leftX,
-    y: height - 160,
+    y: height - 152,
     size: 8,
     font: fontBold,
     color: muted,
   });
   page.drawText(winAnsiSafe(data.passLabel), {
     x: leftX,
-    y: height - 178,
+    y: height - 170,
     size: 13,
     font: fontBold,
     color: coral,
   });
 
   page.drawText("MONTANT CONFIRME", {
-    x: leftX + 205,
-    y: height - 160,
+    x: leftX + 200,
+    y: height - 152,
     size: 8,
     font: fontBold,
     color: muted,
   });
   const formattedAmount = `${new Intl.NumberFormat("fr-FR").format(data.amountFcfa)} ${data.currency}`;
   page.drawText(winAnsiSafe(formattedAmount), {
-    x: leftX + 205,
-    y: height - 178,
+    x: leftX + 200,
+    y: height - 170,
     size: 13,
     font: fontBold,
     color: ink,
@@ -144,22 +195,22 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
 
   // Event Date & Location
   page.drawLine({
-    start: { x: leftX, y: height - 196 },
-    end: { x: stubX - 24, y: height - 196 },
+    start: { x: leftX, y: height - 186 },
+    end: { x: stubX - 24, y: height - 186 },
     thickness: 1,
     color: line,
   });
 
   page.drawText("DATE & HEURE", {
     x: leftX,
-    y: height - 216,
+    y: height - 205,
     size: 8,
     font: fontBold,
     color: muted,
   });
-  page.drawText(winAnsiSafe(data.eventDateLabel).slice(0, 44), {
+  page.drawText(winAnsiSafe(data.eventDateLabel), {
     x: leftX,
-    y: height - 232,
+    y: height - 220,
     size: 10.5,
     font: fontBold,
     color: ink,
@@ -167,31 +218,39 @@ export async function generateTicketPdfBuffer(data: TicketPdfData): Promise<Uint
 
   page.drawText("LIEU", {
     x: leftX,
-    y: height - 255,
+    y: height - 242,
     size: 8,
     font: fontBold,
     color: muted,
   });
-  page.drawText(winAnsiSafe(data.eventLocation).slice(0, 48), {
+  page.drawText(winAnsiSafe(data.eventLocation), {
     x: leftX,
-    y: height - 271,
+    y: height - 257,
     size: 10.5,
     font: fontBold,
     color: ink,
   });
 
-  // Footer note & tagline
-  page.drawText(winAnsiSafe(data.footerNote).slice(0, 74), {
-    x: leftX,
-    y: 34,
-    size: 8,
-    font: fontRegular,
-    color: muted,
+  // Footer note (wrapped cleanly on up to 2 lines — never cut mid-word!)
+  const footerLines = wrapText(data.footerNote, fontRegular, 8, maxTextWidth, 2);
+  footerLines.forEach((lineText, idx) => {
+    page.drawText(lineText, {
+      x: leftX,
+      y: 44 - idx * 11,
+      size: 8,
+      font: fontRegular,
+      color: muted,
+    });
   });
-  page.drawText(winAnsiSafe(data.tagline).slice(0, 74), {
+
+  // Tagline (wrapped/sized cleanly)
+  const taglineSafe = winAnsiSafe(data.tagline);
+  const taglineSize =
+    fontBold.widthOfTextAtSize(taglineSafe, 7.5) > maxTextWidth ? 6.8 : 7.5;
+  page.drawText(taglineSafe, {
     x: leftX,
-    y: 18,
-    size: 7.5,
+    y: 16,
+    size: taglineSize,
     font: fontBold,
     color: coral,
   });

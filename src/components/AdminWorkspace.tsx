@@ -13,6 +13,9 @@ import {
   Download,
   Plus,
   Ban,
+  Pencil,
+  Trash2,
+  X,
   ExternalLink,
   RefreshCw,
 } from "lucide-react";
@@ -45,6 +48,7 @@ interface TicketRow {
   public_code: string;
   participant_name: string;
   participant_contact: string;
+  pass_type_id: string | null;
   pass_label: string;
   amount_fcfa: number;
   currency: string;
@@ -53,6 +57,7 @@ interface TicketRow {
   first_entry_at: string | null;
   issued_by_name: string;
   cancel_reason: string | null;
+  notes: string;
   created_at: string;
 }
 
@@ -160,6 +165,15 @@ export function AdminWorkspace({ admin, portalBase }: { admin: AdminProfile; por
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState("");
   const [submittingTicket, setSubmittingTicket] = useState(false);
+
+  // Ticket edit state
+  const [editingTicket, setEditingTicket] = useState<TicketRow | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editContact, setEditContact] = useState("");
+  const [editPassId, setEditPassId] = useState("");
+  const [editAmount, setEditAmount] = useState("");
+  const [editNotes, setEditNotes] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
 
   // Finance form
   const [finType, setFinType] = useState<"expense" | "income">("expense");
@@ -311,7 +325,82 @@ export function AdminWorkspace({ admin, portalBase }: { admin: AdminProfile; por
       return;
     }
     setBanner({ type: "success", text: `Ticket ${ticket.public_code} annulé.` });
-    await Promise.all([loadTickets(), loadDashboard(), loadFinances()]);
+    await Promise.all([loadTickets(), loadDashboard(), loadFinances(), loadPassTypes()]);
+  };
+
+  const startEditTicket = (ticket: TicketRow) => {
+    setEditingTicket(ticket);
+    setEditName(ticket.participant_name);
+    setEditContact(ticket.participant_contact || "");
+    const matchedPass =
+      passTypes.find((p) => p.id === ticket.pass_type_id) ??
+      passTypes.find((p) => p.name === ticket.pass_label);
+    setEditPassId(matchedPass?.id ?? "");
+    setEditAmount(String(ticket.amount_fcfa));
+    setEditNotes(ticket.notes || "");
+    setBanner(null);
+  };
+
+  const handleEditPassChange = (id: string) => {
+    setEditPassId(id);
+    const found = passTypes.find((p) => p.id === id);
+    if (found) setEditAmount(String(found.price_fcfa));
+  };
+
+  const handleSaveTicketEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTicket) return;
+    setSavingEdit(true);
+    setBanner(null);
+    try {
+      const selectedPass = passTypes.find((p) => p.id === editPassId);
+      const res = await fetch(`/api/tickets/${editingTicket.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "correct",
+          participantName: editName,
+          participantContact: editContact,
+          passTypeId: editPassId || null,
+          passLabel: selectedPass?.name ?? editingTicket.pass_label,
+          amountFcfa: Number(editAmount),
+          notes: editNotes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setBanner({ type: "error", text: data.error || "Modification impossible." });
+        return;
+      }
+      setEditingTicket(null);
+      setBanner({
+        type: "success",
+        text: `Ticket ${data.ticket.public_code} mis à jour ! Le tableau de bord et le PDF reflètent déjà les nouvelles informations.`,
+      });
+      await Promise.all([loadTickets(), loadDashboard(), loadFinances(), loadPassTypes()]);
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const handleDeleteTicket = async (ticket: TicketRow) => {
+    const confirmed = window.confirm(
+      `Supprimer définitivement le ticket ${ticket.public_code} (${ticket.participant_name} · ${fmtFcfa(ticket.amount_fcfa)}) ?\n\nCette action est irréversible et mettra immédiatement à jour les chiffres du tableau de bord.`
+    );
+    if (!confirmed) return;
+    setBanner(null);
+    const res = await fetch(`/api/tickets/${ticket.id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      setBanner({ type: "error", text: data.error || "Suppression impossible." });
+      return;
+    }
+    if (editingTicket?.id === ticket.id) setEditingTicket(null);
+    setBanner({
+      type: "success",
+      text: `Ticket ${ticket.public_code} (${ticket.participant_name}) supprimé et compteurs actualisés.`,
+    });
+    await Promise.all([loadTickets(), loadDashboard(), loadFinances(), loadPassTypes()]);
   };
 
   const handleAddFinance = async (e: React.FormEvent) => {
@@ -700,6 +789,91 @@ export function AdminWorkspace({ admin, portalBase }: { admin: AdminProfile; por
               </form>
             </div>
 
+            {editingTicket && (
+              <div className="panel" style={{ borderColor: "var(--coral)", background: "#fffaf5" }}>
+                <div className="panel-header">
+                  <div>
+                    <h3 className="panel-title">
+                      Modifier le ticket <span className="code-mono">{editingTicket.public_code}</span>
+                    </h3>
+                    <p style={{ margin: "4px 0 0", fontSize: 13, color: "var(--muted)" }}>
+                      Les totaux du tableau de bord, des finances et le PDF téléchargeable se mettent à jour automatiquement.
+                    </p>
+                  </div>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingTicket(null)}>
+                    <X size={14} /> Fermer
+                  </button>
+                </div>
+
+                <form onSubmit={(e) => void handleSaveTicketEdit(e)}>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="edit-name">Nom du participant *</label>
+                      <input
+                        id="edit-name"
+                        type="text"
+                        required
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="edit-contact">Contact (facultatif)</label>
+                      <input
+                        id="edit-contact"
+                        type="text"
+                        value={editContact}
+                        onChange={(e) => setEditContact(e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="edit-pass">Catégorie de pass</label>
+                      <select
+                        id="edit-pass"
+                        value={editPassId}
+                        onChange={(e) => handleEditPassChange(e.target.value)}
+                      >
+                        {passTypes.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} — {fmtFcfa(p.price_fcfa)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="edit-amount">Montant confirmé (FCFA) *</label>
+                      <input
+                        id="edit-amount"
+                        type="number"
+                        min={0}
+                        step={500}
+                        required
+                        value={editAmount}
+                        onChange={(e) => setEditAmount(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="edit-notes">Note interne</label>
+                    <input
+                      id="edit-notes"
+                      type="text"
+                      value={editNotes}
+                      onChange={(e) => setEditNotes(e.target.value)}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <button type="submit" className="btn btn-primary" disabled={savingEdit}>
+                      {savingEdit ? "Enregistrement..." : "Enregistrer les modifications"}
+                    </button>
+                    <button type="button" className="btn btn-outline" onClick={() => setEditingTicket(null)}>
+                      Annuler
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
             <div className="panel">
               <div className="panel-header">
                 <h2 className="panel-title">Liste des tickets ({tickets.length})</h2>
@@ -783,15 +957,29 @@ export function AdminWorkspace({ admin, portalBase }: { admin: AdminProfile; por
                               >
                                 <Download size={13} /> PDF
                               </a>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                onClick={() => startEditTicket(t)}
+                              >
+                                <Pencil size={13} /> Modifier
+                              </button>
                               {t.status !== "annule" && (
                                 <button
                                   type="button"
-                                  className="btn btn-danger btn-sm"
+                                  className="btn btn-outline btn-sm"
                                   onClick={() => void handleCancelTicket(t)}
                                 >
                                   <Ban size={13} /> Annuler
                                 </button>
                               )}
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                onClick={() => void handleDeleteTicket(t)}
+                              >
+                                <Trash2 size={13} /> Supprimer
+                              </button>
                             </div>
                           </td>
                         </tr>

@@ -8,6 +8,57 @@ interface PublicShowcaseProps {
   passTypes: PassType[];
 }
 
+interface RetroPhoto {
+  src: string;
+  alt: string;
+  caption: string;
+  featured?: boolean;
+}
+
+const RETRO_GALLERY: RetroPhoto[] = [
+  {
+    src: "/assets/retro/parole-partage.jpg",
+    alt: "Intervention et partage au micro lors de l'édition précédente AEEMT-FSS",
+    caption: "Prise de parole & partage",
+    featured: true,
+  },
+  {
+    src: "/assets/retro/convivialite-table.jpg",
+    alt: "Sourire convivial autour de la table à la soirée d'intégration",
+    caption: "Convivialité à table",
+  },
+  {
+    src: "/assets/retro/photocall-duo.jpg",
+    alt: "Étudiants devant le photocall Cocktails d'intégration AEEMT-FSS",
+    caption: "Instants au photocall",
+  },
+  {
+    src: "/assets/retro/discours-hommage.jpg",
+    alt: "Mot de bienvenue et hommage lors de la soirée AEEMT-FSS",
+    caption: "Hommage & reconnaissance",
+  },
+  {
+    src: "/assets/retro/elegance-fraternite.jpg",
+    alt: "Deux participantes souriantes en tenues de fête",
+    caption: "Élégance & fraternité",
+  },
+  {
+    src: "/assets/retro/echange-salle.jpg",
+    alt: "Échange chaleureux dans la salle de réception",
+    caption: "Échanges en salle",
+  },
+  {
+    src: "/assets/retro/portrait-promotion.jpg",
+    alt: "Portrait d'une participante devant le mur AEEMT-FSS",
+    caption: "Souvenirs de promotion",
+  },
+  {
+    src: "/assets/retro/sourire-buffet.jpg",
+    alt: "Moment de joie autour du buffet de la soirée",
+    caption: "Joie & retrouvailles",
+  },
+];
+
 function formatPrice(amount: number, currency: string) {
   return `${new Intl.NumberFormat("fr-FR").format(amount)} ${currency === "FCFA" ? "F" : currency}`;
 }
@@ -17,6 +68,7 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
   const [selectedPassId, setSelectedPassId] = useState<string>(passTypes[0]?.id ?? "");
   const [statusMessage, setStatusMessage] = useState<string>("");
   const [highlightStatus, setHighlightStatus] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<RetroPhoto | null>(null);
   const ticketRef = useRef<HTMLDivElement | null>(null);
 
   const selectedPass = passTypes.find((p) => p.id === selectedPassId) ?? passTypes[0] ?? null;
@@ -93,6 +145,7 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
             <a href="#accueil" onClick={() => setMenuOpen(false)}>Accueil</a>
             <a href="#esprit" onClick={() => setMenuOpen(false)}>L’esprit de la soirée</a>
             <a href="#passes" onClick={() => setMenuOpen(false)}>Les passes</a>
+            <a href="#retro" onClick={() => setMenuOpen(false)}>Rétrospective</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Informations</a>
           </nav>
 
@@ -121,7 +174,7 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
               src="/assets/hero-groupe.png"
               width={1144}
               height={1365}
-              alt="Trois jeunes adultes noirs souriants accueillent les participants"
+              alt="Trois jeunes adultes souriants accueillent les participants"
               fetchPriority="high"
             />
             <div className="hero-accent hero-accent-one" aria-hidden="true" />
@@ -180,10 +233,10 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
             </div>
             <figure className="story-photo">
               <img
-                src="/assets/communaute.png"
-                width={1536}
-                height={1024}
-                alt="De jeunes étudiants noirs échangent dans une cour en fin de journée"
+                src="/assets/retro/groupe-mixte.jpg"
+                width={1200}
+                height={800}
+                alt="Photo de groupe de l'édition précédente de la soirée d'intégration AEEMT-FSS"
                 loading="lazy"
               />
               <figcaption>Une communauté. Une famille.</figcaption>
@@ -318,12 +371,44 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
           </div>
         </section>
 
+        {/* ================= RÉTROSPECTIVE DE L'ÉDITION PRÉCÉDENTE ================= */}
+        <section className="retro-section" id="retro" aria-labelledby="retro-title">
+          <div className="container">
+            <div className="retro-header">
+              <div>
+                <p className="section-kicker">RÉTROSPECTIVE · ÉDITION PRÉCÉDENTE</p>
+                <h2 id="retro-title">
+                  Les plus beaux souvenirs <em>en images.</em>
+                </h2>
+              </div>
+              <p className="retro-intro">
+                Retour en quelques instants sur la chaleur, les sourires et l’énergie de la dernière soirée d’intégration AEEMT-FSS. Cette année encore, écrivons la suite ensemble.
+              </p>
+            </div>
+
+            <div className="retro-grid">
+              {RETRO_GALLERY.map((photo) => (
+                <button
+                  key={photo.src}
+                  type="button"
+                  className={`retro-card ${photo.featured ? "retro-card-featured" : ""}`}
+                  onClick={() => setLightboxPhoto(photo)}
+                  aria-label={`Agrandir : ${photo.caption}`}
+                >
+                  <img src={photo.src} alt={photo.alt} loading="lazy" />
+                  <span className="retro-caption">{photo.caption}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="closing-section" id="contact" aria-labelledby="closing-title">
           <img
-            src="/assets/soiree-jeunes.png"
-            width={1792}
-            height={1024}
-            alt="De jeunes étudiants noirs profitent ensemble d’une soirée conviviale"
+            src="/assets/retro/groupe-soeurs.jpg"
+            width={1200}
+            height={800}
+            alt="Participantes souriantes réunies lors de la précédente soirée d'intégration AEEMT-FSS"
             loading="lazy"
           />
           <div className="closing-overlay" />
@@ -339,6 +424,29 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
           </div>
         </section>
       </main>
+
+      {lightboxPhoto && (
+        <div
+          className="retro-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxPhoto.caption}
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <div className="retro-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="retro-lightbox-close"
+              aria-label="Fermer l'aperçu"
+              onClick={() => setLightboxPhoto(null)}
+            >
+              ✕
+            </button>
+            <img src={lightboxPhoto.src} alt={lightboxPhoto.alt} />
+            <p>{lightboxPhoto.caption}</p>
+          </div>
+        </div>
+      )}
 
       <footer className="site-footer">
         <div className="container footer-inner">
@@ -359,7 +467,7 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
           <a href="https://themewagon.com/themes/profusion/" target="_blank" rel="noopener noreferrer">
             ThemeWagon
           </a>
-          . Visuels de démonstration générés pour ce projet.
+          . Photographies issues de l’édition précédente AEEMT-FSS.
         </div>
       </footer>
     </>

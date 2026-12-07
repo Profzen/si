@@ -26,7 +26,7 @@ export default async function HomePage() {
         addressCountry: "TG",
       },
     },
-    image: ["/assets/soiree-jeunes.png", "/assets/communaute.png"],
+    image: ["/assets/retro/groupe-mixte.jpg", "/assets/retro/groupe-soeurs.jpg"],
     organizer: {
       "@type": "Organization",
       name: "AEEMT — Sous-section FSS-UL",
