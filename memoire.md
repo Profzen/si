@@ -283,3 +283,9 @@ La liste des participants et les finances sont accessibles uniquement côté ser
   - En-têtes HTTP stricts dans `next.config.ts` : `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (`camera=(self)` uniquement), `Cross-Origin-Opener-Policy`, `poweredByHeader: false`, `Cache-Control: no-store` sur `/p/*` et `/api/*`.
   - Protection CSRF/Origin (`verifySameOrigin`), rate limiting anti brute-force (`checkRateLimit` sur `/api/auth/*`, `/api/tickets`, `/api/attendance/check`), validation stricte des UUID, protection contre l'injection de formules CSV (`sanitizeCsvCell`) et politique de mot de passe fort (10 car. min., Maj + min + chiffre).
 - SEO complet ajouté : Open Graph & Twitter Cards (aperçu WhatsApp/réseaux sociaux), balise canonique, `src/app/robots.ts` (excluant `/p/` et `/api/`), `src/app/sitemap.ts`, `src/app/manifest.ts` et données structurées JSON-LD `schema.org/Event` avec les 6 passes en `XOF`.
+
+### 2026-12-07 — Premier test production validé, remise à zéro des données de test et ajout du favicon
+
+- Compte organisateur principal créé par le porteur sur Vercel (`https://si-alpha-one.vercel.app`) et émission d'un premier ticket test validée de bout en bout.
+- Remise à zéro complète des tables de test (`tickets`, `ticket_events`, `attendance_events`, `finance_entries` + séquences réinitialisées via `scripts/reset-event-data.mjs`) en conservant le compte organisateur, les 6 passes et la configuration événement.
+- Ajout du favicon / logo d'onglet navigateur (`src/app/icon.svg`, `public/icon.svg` et référence dans `src/app/manifest.ts`) reprenant l'emblème corail/or AEEMT-FSS.
