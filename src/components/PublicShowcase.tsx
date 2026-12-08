@@ -157,7 +157,6 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
           </div>
           <div className="hero-stage">
             <div className="hero-title-wrap">
-              <p className="hero-pretitle">{settings.organization_name} · {settings.promotion_label}</p>
               <h1 id="hero-title" className="hero-title">
                 SOIRÉE <span>D’INTÉGRATION</span>
               </h1>
