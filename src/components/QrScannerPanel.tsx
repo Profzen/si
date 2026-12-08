@@ -124,7 +124,7 @@ export function QrScannerPanel({ onStatsChange }: { onStatsChange?: () => void }
         });
         const data = await res.json();
         if (!res.ok) {
-          setNetworkError(data.error || "Erreur serveur lors du contrôle.");
+          setNetworkError(data.error || "Une erreur est survenue lors du contrôle.");
           return;
         }
         setLastCheck(data as CheckResponse);
@@ -133,7 +133,7 @@ export function QrScannerPanel({ onStatsChange }: { onStatsChange?: () => void }
         await loadRecent();
         onStatsChange?.();
       } catch {
-        setNetworkError("Connexion serveur interrompue : le contrôle n'a pas été enregistré.");
+        setNetworkError("Connexion Internet interrompue : le contrôle n’a pas été enregistré.");
       } finally {
         setLoading(false);
       }
@@ -187,7 +187,7 @@ export function QrScannerPanel({ onStatsChange }: { onStatsChange?: () => void }
     } catch {
       setCameraActive(false);
       setCameraError(
-        "Impossible d'accéder à la caméra (vérifiez les permissions HTTPS ou utilisez la saisie manuelle ci-dessous)."
+        "Impossible d’accéder à la caméra (autorisez l’accès dans votre navigateur ou utilisez la saisie manuelle ci-dessous)."
       );
     }
   };
@@ -211,7 +211,7 @@ export function QrScannerPanel({ onStatsChange }: { onStatsChange?: () => void }
       {(offline || networkError) && (
         <div className="alert alert-error" role="alert" style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <WifiOff size={18} />
-          <span>{networkError || "Vous êtes hors connexion. La validation des tickets nécessite une connexion serveur."}</span>
+          <span>{networkError || "Vous êtes hors connexion. La validation des tickets nécessite une connexion Internet."}</span>
         </div>
       )}
 
@@ -233,7 +233,7 @@ export function QrScannerPanel({ onStatsChange }: { onStatsChange?: () => void }
           <div>
             <h2 className="panel-title">Scanner QR ou saisir le code</h2>
             <p style={{ margin: "4px 0 0", fontSize: 13.5, color: "var(--muted)" }}>
-              Chaque contrôle passe par le serveur Neon de façon atomique (anti double entrée).
+              Scannez le QR code du ticket ou saisissez son code manuellement pour valider l’entrée.
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

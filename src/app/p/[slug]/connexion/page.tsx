@@ -32,7 +32,7 @@ export default function SecretSignInPage() {
       router.push(portalBase);
       router.refresh();
     } catch {
-      setError("Impossible de contacter le serveur d'authentification. Vérifiez votre connexion.");
+      setError("Connexion impossible pour le moment. Vérifiez votre connexion Internet.");
       setLoading(false);
     }
   };
