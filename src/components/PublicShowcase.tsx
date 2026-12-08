@@ -162,14 +162,16 @@ export function PublicShowcase({ settings, passTypes }: PublicShowcaseProps) {
                 SOIRÉE <span>D’INTÉGRATION</span>
               </h1>
             </div>
-            <img
-              className="hero-people"
-              src="/assets/retro/hero-groupe-officiel.jpg"
-              width={1024}
-              height={683}
-              alt="Photo de groupe officielle de la communauté AEEMT-FSS"
-              fetchPriority="high"
-            />
+            <div className="hero-photo-frame">
+              <img
+                className="hero-people"
+                src="/assets/retro/hero-groupe-officiel.jpg"
+                width={1024}
+                height={683}
+                alt="Photo de groupe officielle de la communauté AEEMT-FSS"
+                fetchPriority="high"
+              />
+            </div>
             <div className="hero-accent hero-accent-one" aria-hidden="true" />
             <div className="hero-accent hero-accent-two" aria-hidden="true" />
           </div>
